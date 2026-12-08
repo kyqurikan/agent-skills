@@ -24,6 +24,9 @@ Unified expert for Project Management (Scrum/Agile) and GitHub Flow enforcement.
 Match FY27 sales notes to an SR mapping table using exact customer and owner tags, then preview or insert the corresponding SR Number and OppID tags.
 - **Key Features:** YAML and inline-tag support, exact-pair corroboration, conflict detection, atomic writes, and idempotent verification.
 
+### [Obsidian Fiscal and Date Tags](./skills/obsidian-fiscal-date-tags)
+Preview or apply filename-derived fiscal year, quarter, and date tags to Obsidian notes in a selected `AI Processed` folder.
+
 ### 🎙️ [MacWhisper](./skills/macwhisper)
 Read-only access to [MacWhisper](https://goodsnooze.gumroad.com/l/macwhisper) transcription sessions from its local SQLite database. Zero configuration for a standard MacWhisper install.
 - **Key Features:** List unprocessed recordings, fetch diarized transcripts with hallucination filtering, keyword search, processed-session state tracking, and UTC time windows for calendar enrichment.
