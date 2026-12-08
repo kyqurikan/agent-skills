@@ -9,7 +9,7 @@ Use this file when the user asks "how should I do X with Apple Container?" Prefe
    sw_vers
    uname -m
    ```
-   Apple silicon (`arm64`) is required. Treat macOS 26+ as the supported target. On macOS 15, warn about network limitations before proceeding.
+   Apple silicon (`arm64`) is required. Treat macOS 26+ as the supported target; older macOS releases are unsupported.
 
 2. Install:
    - Preferred documented path: download Apple's signed installer package from the `apple/container` GitHub releases page and install it.
@@ -23,7 +23,10 @@ Use this file when the user asks "how should I do X with Apple Container?" Prefe
    container system start
    container system status
    container --version
+   container system version
    ```
+
+   Compare the CLI and running service versions with the current signed release. Upgrade before working around defects fixed upstream. Version 1.3 removed registry `--scheme auto` and relaxed machine path restrictions. Versions 1.3.1 and 1.4.1 fixed path traversal, host-file access, registry credential handling, crafted image/layout, and unchecked-identifier defects. Version 1.5.0 sanitizes guest-supplied kubeconfig values and fixes egress loss after localhost DNS changes, dropped build-context files under a symlinked ancestor, and commands not running when the image entrypoint is empty. As of October 2026, use 1.5.0 or newer for untrusted OCI inputs or experimental Kubernetes.
 
 4. Upgrade:
    ```bash
@@ -64,6 +67,18 @@ Use `--ssh` for private Git access instead of copying keys:
 container run --rm -it --ssh -v "$PWD:/work" -w /work docker.io/library/ubuntu:24.04 bash
 ```
 
+Treat environment inheritance as an explicit decision:
+
+```bash
+# Reproducible value; preferred when the value is not secret.
+container run --rm -e APP_ENV=development local/app:dev
+
+# Intentional host passthrough; use only when that coupling is desired.
+container run --rm -e SSH_AUTH_SOCK local/app:dev
+```
+
+Apple Container 1.2 stops a bare environment name embedded in an image from silently reading the host value. Explicit `-e NAME` and bare names in an env file still request host passthrough. Use a secrets facility instead of command-line values for credentials.
+
 ## Build And Run An Image
 
 ```bash
@@ -79,7 +94,11 @@ container builder delete
 container builder start --cpus 8 --memory 16G
 ```
 
-If the project has both `Dockerfile` and `Containerfile`, pass `-f` explicitly. Use `--secret` for build secrets rather than putting tokens in Dockerfile layers.
+If the project has both `Dockerfile` and `Containerfile`, pass `-f` explicitly. Use `--secret` for build secrets rather than putting tokens in Dockerfile layers. For a private Git dependency, forward the agent rather than copying a private key into the context:
+
+```bash
+container build --ssh default -t local/app:dev .
+```
 
 `container build` starts a BuildKit builder container. For normal development, leave it alone. For validation tasks that must leave no runtime processes, finish with:
 
@@ -99,6 +118,44 @@ container delete app
 ```
 
 If the port mapping fails, first check that the application listens on `0.0.0.0` inside the container, not only `127.0.0.1`.
+
+For shutdown behavior, put `STOPSIGNAL` in the Dockerfile when every deployment of the image needs the same signal. For a one-off operator choice, use `container stop -s SIGNAL app`. Do not suggest `container run --stop-signal`; through 1.5.0 the CLI does not expose that option.
+
+Add experimental path isolation only when the installed help exposes it:
+
+```bash
+container run --rm \
+  --masked-path /proc/acpi \
+  --read-only-path /proc/bus \
+  docker.io/library/alpine:latest true
+```
+
+These flags add restrictions. The special value `NONE` clears the runtime's defaults, so require explicit approval before using it.
+
+## Unix Socket Integration
+
+Choose the mechanism from the direction in which the socket is created:
+
+- Host creates the socket, container connects: bind-mount the existing socket with `-v`.
+- Container creates the socket, host connects: publish it with `--publish-socket`.
+
+Host-created socket:
+
+```bash
+container run --rm \
+  -v /absolute/host/service.sock:/run/service.sock \
+  local/client:dev
+```
+
+Container-created socket:
+
+```bash
+container run --rm \
+  --publish-socket /absolute/host/service.sock:/run/service.sock \
+  local/server:dev
+```
+
+Use absolute host paths and verify the socket exists on the creating side before testing the client. When either side is non-root, inspect numeric UID/GID and mode on both paths; Apple Container 1.1 fixed a runtime defect that otherwise blocked non-root access to mounted sockets.
 
 ## Volumes
 
@@ -172,12 +229,14 @@ container image load -i image.tar
 
 Use `--password-stdin` or interactive login for secrets. Do not put tokens directly in shell history.
 
+HTTPS is the registry default. Current releases accept only `--scheme https` or `--scheme http`; the latter is appropriate only for a deliberately trusted local registry. Do not carry forward old `--scheme auto` examples.
+
 ## Persistent Container Machines
 
 Use machines when the user wants a reusable Linux workspace rather than a single application container.
 
 ```bash
-container machine create <bootable-machine-image> --name dev --set-default --cpus 4 --memory 8G --home-mount rw
+container machine create docker.io/library/alpine:latest --name dev --set-default --cpus 4 --memory 8G --home-mount rw
 container machine run -n dev -- uname -a
 container machine run -n dev -- /bin/sh -c 'whoami; pwd; echo "$HOME"'
 container machine stop dev
@@ -200,22 +259,22 @@ Path model:
 
 Machine images:
 
-- Plain OCI application images may fail because they do not boot as machine images.
-- Plain `alpine:3.22` may create and inspect, but command execution can fail if `/sbin/openrc` is absent.
-- Agent rule: when the user requests a distro for `container machine`, derive a machine-capable image from that distro instead of using the plain app image directly. Preserve the base distro unless the user asks for a different one.
-- Use the plain requested image directly only for `container run` workflows.
-- For Alpine, build a machine image with OpenRC:
+- A machine image must contain `/sbin/init`. On Apple Container 1.3+, first try the requested standard image when it satisfies that contract; Apple's current quickstart uses `alpine:latest` directly.
+- On 1.2-era runtimes, plain Alpine could fail with missing `/sbin/openrc`, and runtime path restrictions could force a custom image. Upgrade before preserving that workaround on current releases.
+- When `/sbin/init` is absent, or the workflow needs managed system services, derive a machine-capable image from the requested distro rather than silently switching distributions.
+- For Alpine service workflows, one reliable derived image uses OpenRC:
   ```dockerfile
   FROM docker.io/library/alpine:3.22
-  RUN apk add --no-cache openrc shadow sudo bash busybox-extras iproute2 curl coreutils
+  RUN apk add --no-cache openrc openrc-init shadow sudo bash busybox-extras iproute2 curl coreutils
   RUN rc-update add local default || true
-  CMD ["/sbin/init"]
+  CMD ["/sbin/openrc-init"]
   ```
 - For Ubuntu/Debian, build an image that includes `/sbin/init`, systemd, and required service setup.
 - Name derived images clearly, for example `local/alpine-machine:3.22` or `local/ubuntu-machine:24.04`, so agents do not confuse them with upstream app images.
 
 Command invocation:
 
+- Run the first machine command from a real host terminal. Initial user provisioning can require a PTY; a first command launched from a headless runner may fail with `Operation not supported by device`. Once initialization succeeds, ordinary non-interactive commands work without `-i`.
 - In scripts, use `--` before the executable to stop CLI option parsing:
   ```bash
   container machine run -n dev -- whoami
@@ -224,6 +283,45 @@ Command invocation:
 - Avoid `-i` in heredoc-driven or non-interactive validation scripts; it can consume the rest of the script from stdin.
 - If host `$PWD` is under your mounted macOS home, `pwd` may print a `/Users/<user>/...` path while `$HOME` remains `/home/<user>`.
 
+For automation that can never allocate a first-run PTY, prefer `container run` unless the workflow truly needs machine persistence or init services. If machine semantics are required, make PTY-backed initialization an explicit provisioning step and verify a later headless command before relying on the environment.
+
+## Reclaim Container Filesystem Space
+
+`container clean` reclaims unused root-filesystem space and unused space in named volume mounts for specifically named running containers:
+
+```bash
+container clean app worker
+```
+
+Inspect the targets first. This is scoped reclamation, not a global prune command, and it requires the containers to be running.
+
+## Experimental Local Kubernetes
+
+Use `container k8s` only for a disposable single-node local cluster. It is experimental and updates kubeconfig state, so name the cluster explicitly and include teardown in the plan:
+
+```bash
+container k8s create --name local
+container k8s load-image --name local local/app:dev
+container k8s write-config --name local
+kubectl --context local get nodes
+container k8s delete --name local
+```
+
+Prefer this over hand-rolling a cluster only when the user actually needs Kubernetes APIs locally; for a single app, plain `container run` is simpler and easier to clean up. Pass `--cni <path>` on create only when the user provides a custom CNI manifest. There is no `container k8s start` in 1.5.0, so restart a stopped cluster by deleting and recreating it; delete also removes the cluster's kubeconfig entry (verified on 1.5.0, where create wrote `~/.kube/config`, `kubectl get nodes` reported Ready, and `load-image` imported a local image). On 1.4.1 or older, do not use this workflow with untrusted node images because guest kubeconfig values were not sanitized before merging. Check `container k8s --help` on the installed version before scripting exact flags. Do not present this as production or multi-node Kubernetes. There is no `container compose`; translate a simple trusted stack into explicit lifecycle commands or keep a Compose-capable runtime.
+
+## Custom Kernel Arguments
+
+Use `--kernel-arg` only when the requested behavior belongs to the Linux kernel—for example, validating an LSM setting or reproducing a kernel boot issue. It is repeatable and applies to `run`/`create`; it is not an application environment mechanism.
+
+```bash
+container run --rm \
+  --kernel-arg acme_debug=enabled \
+  docker.io/library/alpine:latest \
+  cat /proc/cmdline
+```
+
+Always verify `/proc/cmdline`; do not assume a duplicate key replaced every runtime default. Treat changes to `lsm`, module policy, panic behavior, or other security/reliability controls as privileged design decisions that require justification and user approval.
+
 Nested virtualization:
 
 ```bash
@@ -231,7 +329,7 @@ container machine create --virtualization --kernel /path/to/vmlinux-kvm --name k
 container machine run -n kvm-dev -- ls -l /dev/kvm
 ```
 
-Requirements: Apple Silicon M3 or later, macOS 15 or later, and a Linux kernel with `CONFIG_KVM=y`. Clear a custom kernel override with:
+Requirements: Apple Silicon M3 or later, supported macOS 26 or later, and a Linux kernel with `CONFIG_KVM=y`. Clear a custom kernel override with:
 
 ```bash
 container machine set -n kvm-dev kernel=
@@ -299,6 +397,7 @@ container image list
 container volume list
 container network list
 container machine ls
+container k8s list
 container system df
 ```
 

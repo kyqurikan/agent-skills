@@ -1,27 +1,72 @@
 # Agent Skills
 
-A collection of specialized skills following the open standard for agent capabilities.
+Reusable instructions for agents working on writing, development environments, design, and transcripts. Each skill has its own version and follows the [Agent Skills specification](https://agentskills.io/specification).
 
-## Included Skills
+Each active skill includes `SKILL.md` for the agent's instructions. Skill READMEs, where available, cover installation and usage.
+
+## Install a skill
+
+From the project where you want to use it, run:
+
+```bash
+npx skills add kyqurikan/agent-skills --skill natural-writing
+```
+
+Choose the target agent when prompted. The [skills CLI](https://github.com/vercel-labs/skills) requires Node.js 22.20 or later and installs to the current project by default. Add `-g` for an installation across projects, or select Codex explicitly:
+
+```bash
+npx skills add kyqurikan/agent-skills --skill natural-writing -a codex
+```
+
+To see the available skills before installing:
+
+```bash
+npx skills add kyqurikan/agent-skills --list
+```
+
+Read the selected skill's instructions for runtime dependencies. Natural Writing requires no runtime tools or external services.
+
+For a local checkout, you can also link a skill into your agent's skills directory. Replace the destination below with that directory's actual path:
+
+```bash
+ln -s "$PWD/skills/natural-writing" /path/to/agent/skills/natural-writing
+```
+
+## Choose a skill
+
+### ✍️ [Natural Writing](./skills/natural-writing)
+
+Drafting, editing, and reviewing prose with fewer generic AI writing habits. Preserves facts, uncertainty, voice, and useful detail; selects content for the reader; makes procedural checks actionable. Includes contextual examples and [comparison studies](evaluations/natural-writing/procedural-writing/REPORT.md). It does not judge authorship or promise detector evasion.
+
+### 🧪 [Benchmark Improvement Loop](./skills/benchmark-improvement-loop)
+
+Adding benchmarks and improving skills through comparable trials, independent outcome checks, separate development and confirmation sets, and recorded costs and failures. Repository agent instructions route benchmark work here.
 
 ### 🍎 [Apple Container Skill](./skills/apple-container-skill)
-Interact with the Apple Container CLI to manage containers, images, volumes, networks, and system services on macOS.
-- **Key Features:** System lifecycle management, networking setup, and persistent data handling for Apple's native container runtime.
+
+Running and troubleshooting Apple's `container` CLI on Apple silicon macOS: images, registries, networks, volumes, Container Machines, SSH forwarding, and experimental local Kubernetes. Guidance covers release differences and security fixes through 1.5.0.
 
 ### 🛠️ [DevContainer Helper](./skills/devcontainer-helper)
-Create, configure, and manage `devcontainer.json` environments.
-- **Key Features:** Supports image-based, Dockerfile, and Docker Compose setups with Service Architecture Principles (sidecars over DinD), Performance Optimization (baking for speed), and automated "Features" integration with Dependabot support.
+
+Designing and repairing Dev Containers and GitHub Codespaces: architecture, LTS images and Features, lockfiles, authentication, Docker access, prebuilds, WSL compatibility, and runtime validation.
 
 ### 🎨 [UX Designer](./skills/ux-designer)
-Expert UX/UI design assistant based on the "Refactoring UI" philosophy.
-- **Key Features:** Logic-based design rules, strict hierarchy enforcement, complete design system tokens, Responsive Design & Robustness rules, Data-Dense Interface Principles, and Component Standards.
+
+Build, refine, critique and specify responsive interfaces using Refactoring UI principles. Use real content, visual hierarchy and browser checks for marketing pages, flows and dense workspaces. Includes optional CSS and Tailwind assets. [Interface benchmark](./benchmarks/ux-designer).
 
 ### 🔄 [GitHub Scrum Flow](./skills/github-scrum-flow)
-Unified expert for Project Management (Scrum/Agile) and GitHub Flow enforcement.
-- **Key Features:** Track orchestration, backlog hygiene, GitHub Issue synchronization, branch management, and enforcing strict PR-first workflows (Issue <-> Track <-> Branch).
+
+Coordinating tracks, backlog items, GitHub issues, and branches through a PR-first Issue ↔ Track ↔ Branch workflow.
+
+### 🎙️ [MacWhisper](./skills/macwhisper)
+
+Listing and searching local transcriptions, fetching diarized transcripts with filtering, and tracking processed sessions. Supports read-only meeting metadata from an authorized Zoom connection. Local transcription workflows require macOS, MacWhisper, Node.js, and `sqlite3`.
+
+## Custom skills
 
 ### 🏷️ [FY27 SR Tagging](./skills/fy27-sr-tagging)
 Match FY27 sales notes to an SR mapping table using exact customer and owner tags, then preview or insert the corresponding SR Number and OppID tags.
+
 - **Key Features:** YAML and inline-tag support, exact-pair corroboration, conflict detection, atomic writes, and idempotent verification.
 
 ### [Obsidian Fiscal and Date Tags](./skills/obsidian-fiscal-date-tags)
@@ -41,28 +86,17 @@ Run Executive Summary first, use Forced Summary for eligible failures, then appl
 
 ### [ATV Quarterly Summary](./skills/atv-summary)
 Create or refresh quarterly manager summaries from dated sales notes and earlier `To Manager` reports, or explain a named account's documented contribution.
+
 - **Key Features:** First-person contribution narratives, inline source links, account-alias reconciliation, historical-versus-current activity, and clear separation of closes, renewals, pipeline, and revenue credit.
 - **Invoke:** `$atv-summary`
 
 ### [MBR Monthly Review Deck](./skills/mbr-deck)
 Create source-grounded monthly review PowerPoints using an existing example's 2x2 layout, including Trends, GtM opportunities/discussions, Risks, Innovation, and Health checks.
+
 - **Key Features:** Template fidelity, inline customer/source citations, exact source registers, date-scoped evidence, and rendering/visual verification of the exported PPTX.
 - **Invoke:** `$mbr-deck`
 
-### 🎙️ [MacWhisper](./skills/macwhisper)
-Read-only access to [MacWhisper](https://goodsnooze.gumroad.com/l/macwhisper) transcription sessions from its local SQLite database. Zero configuration for a standard MacWhisper install.
-- **Key Features:** List unprocessed recordings, fetch diarized transcripts with hallucination filtering, keyword search, processed-session state tracking, and UTC time windows for calendar enrichment.
-
-## Usage
-
-These skills are designed to be dropped into your agent's skills directory.
-
-```bash
-# Example: Symlink a skill to your agent's skills location
-ln -s $(pwd)/skills/apple-container-skill /path/to/agent/skills/
-```
-
-### ATV and MBR reporting examples
+## ATV and MBR reporting examples
 
 Use **ATV** for quarterly manager summaries and account-contribution write-ups. Provide the reporting window, sales-note folder, prior `To Manager` summaries, and destination.
 
@@ -81,3 +115,24 @@ and render and verify the final PowerPoint before delivering it.
 ```
 
 Both workflows distinguish supported outcomes from plans and estimates, and flag missing evidence. The skills contain reusable guidance; supply private customer notes and example reports at run time rather than adding them to this repository.
+
+## Archived research
+
+[Agent Browser Jev](./skills/agent-browser-jev) was retired on October 2, 2026. Its research report, evidence register, historical source, costs, failed experiments, and final NO-GO decisions remain available. The archive has no public `SKILL.md` and is excluded from installation discovery. Existing copies, old commits, tags, and forks remain available independently.
+
+## Versions and releases
+
+Skills use [Semantic Versioning](https://semver.org/) independently. An active skill's quoted `metadata.version` in `SKILL.md` is its canonical version; the root [changelog](CHANGELOG.md) records release history in [Keep a Changelog](https://keepachangelog.com/en/2.0.0/) format. Earlier unversioned development remains in Git history.
+
+- **Major:** incompatible changes to triggering, required inputs, guarantees, outputs, or resource paths.
+- **Minor:** compatible additions to capabilities, workflows, or material guidance.
+- **Patch:** compatible corrections and clarifications.
+
+To prepare a release:
+
+1. Update the skill's version and matching changelog entry together.
+2. Run `python3 .agents/scripts/validate_release_contract.py`, the skill-creator structural validator, and the checks relevant to that skill. Repository contributors should read [.agents/AGENTS.md](.agents/AGENTS.md) for the full requirements.
+3. Commit or merge the validated change, then tag that commit as `<skill-name>/v<version>`, for example `natural-writing/v1.0.1`.
+4. Create a GitHub Release from that tag using the matching committed changelog entry. Pushing commits alone does not create a GitHub Release.
+
+Tag only committed changes. A retired skill removes `SKILL.md` and records its name, archived status, retirement version, and research paths in `ARCHIVE.json`. That manifest's `metadata.version` becomes the archive-contract version; retained executable package versions stay historical. The release validator checks the manifest and rejects public `SKILL.md` entrypoints inside archived directories.
