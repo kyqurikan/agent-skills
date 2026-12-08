@@ -27,6 +27,18 @@ Match FY27 sales notes to an SR mapping table using exact customer and owner tag
 ### [Obsidian Fiscal and Date Tags](./skills/obsidian-fiscal-date-tags)
 Preview or apply filename-derived fiscal year, quarter, and date tags to Obsidian notes in a selected `AI Processed` folder.
 
+### [Executive Summary](./skills/obsidian-executive-summary)
+
+Generate and review an executive summary and technology lists from an Obsidian meeting transcript. Approved writes preserve the transcript and move the note to `AI Processed`.
+
+### [Forced Summary](./skills/forced-summary)
+
+When explicitly requested, insert the local model's summary and technology lists without factual-grounding review. The note goes to `AI Processed` for human review.
+
+### [Master Summary](./skills/master-summary)
+
+Run Executive Summary first, use Forced Summary for eligible failures, then apply fiscal year, quarter, and date tags to notes staged by that run. Requires the other two summary skills and Obsidian Fiscal and Date Tags.
+
 ### [ATV Quarterly Summary](./skills/atv-summary)
 Create or refresh quarterly manager summaries from dated sales notes and earlier `To Manager` reports, or explain a named account's documented contribution.
 - **Key Features:** First-person contribution narratives, inline source links, account-alias reconciliation, historical-versus-current activity, and clear separation of closes, renewals, pipeline, and revenue credit.
