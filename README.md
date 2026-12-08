@@ -27,6 +27,16 @@ Match FY27 sales notes to an SR mapping table using exact customer and owner tag
 ### [Obsidian Fiscal and Date Tags](./skills/obsidian-fiscal-date-tags)
 Preview or apply filename-derived fiscal year, quarter, and date tags to Obsidian notes in a selected `AI Processed` folder.
 
+### [ATV Quarterly Summary](./skills/atv-summary)
+Create or refresh quarterly manager summaries from dated sales notes and earlier `To Manager` reports, or explain a named account's documented contribution.
+- **Key Features:** First-person contribution narratives, inline source links, account-alias reconciliation, historical-versus-current activity, and clear separation of closes, renewals, pipeline, and revenue credit.
+- **Invoke:** `$atv-summary`
+
+### [MBR Monthly Review Deck](./skills/mbr-deck)
+Create source-grounded monthly review PowerPoints using an existing example's 2x2 layout, including Trends, GtM opportunities/discussions, Risks, Innovation, and Health checks.
+- **Key Features:** Template fidelity, inline customer/source citations, exact source registers, date-scoped evidence, and rendering/visual verification of the exported PPTX.
+- **Invoke:** `$mbr-deck`
+
 ### 🎙️ [MacWhisper](./skills/macwhisper)
 Read-only access to [MacWhisper](https://goodsnooze.gumroad.com/l/macwhisper) transcription sessions from its local SQLite database. Zero configuration for a standard MacWhisper install.
 - **Key Features:** List unprocessed recordings, fetch diarized transcripts with hallucination filtering, keyword search, processed-session state tracking, and UTC time windows for calendar enrichment.
