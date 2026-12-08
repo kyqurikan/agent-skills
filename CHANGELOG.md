@@ -6,6 +6,8 @@ All notable skill changes are recorded in this file. Each skill is versioned ind
 
 ### Repository
 
+- List Find Skills, Reverse Engineer Anything, and Monthly Oracle Vault Maintenance in the skill catalog.
+
 - Sync the original repository's `main` into this fork and preserve the custom skill catalog and reporting examples. Point the installation examples at the fork.
 
 - Add an offline UX Designer benchmark with fixed briefs, pinned browser verification, and blind independent grading. Preserve all tested skill snapshots and browser evidence. Add a booking label regression and two blind comparisons for rich controls.
@@ -45,6 +47,24 @@ All notable skill changes are recorded in this file. Each skill is versioned ind
 
 - Added canonical agent instructions and a dependency-free release-contract validator requiring every affected skill change to include an independent Semantic Version increment, a matching root changelog entry, relevant validation, and scoped cleanup evidence.
 - Required repository-only changes to be recorded without inventing unrelated skill version bumps, and documented the definition of done and release-tagging workflow.
+
+## find-skills 1.0.0 - 2026-12-08
+
+### Added
+
+- Add Vercel's Find Skills instructions for discovering and installing skills with the Skills CLI. Include the upstream MIT notice.
+
+## reverse-engineer-anything 6.7.0 - 2026-12-08
+
+### Added
+
+- Add the instructions and evidence guides from `rea-agents` 6.7.0 (upstream skill revision 42), with the MIT notice. A separate REA installation supplies the tooling.
+
+## monthly-oracle-vault-maintenance 1.0.0 - 2026-12-08
+
+### Added
+
+- Add the monthly workflow for sales tag normalization, exact SR and OppID tagging, source maps, and wiki maintenance. Includes a preview mode and uses the sibling FY27 SR Tagging skill for lookup. Vault notes and run artifacts stay local.
 
 ## macwhisper 1.1.0 - 2026-12-08
 

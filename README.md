@@ -62,12 +62,24 @@ Coordinating tracks, backlog items, GitHub issues, and branches through a PR-fir
 
 Listing and searching local transcriptions, fetching diarized transcripts with filtering, and tracking processed sessions. Supports read-only meeting metadata from an authorized Zoom connection. Local transcription workflows require macOS, MacWhisper, Node.js, and `sqlite3`.
 
+### [Find Skills](./skills/find-skills)
+
+Discover and install agent skills through the Skills CLI. This copy comes from [Vercel's Find Skills](https://github.com/vercel-labs/skills/tree/1c51a11654c2a8eded1b2ab21f48c76d18795ab2/skills/find-skills).
+
+### [Reverse Engineer Anything](./skills/reverse-engineer-anything)
+
+Inspect shipped artifacts and gather runtime evidence for systems you're authorized to analyze. The skill requires a separate [REA installation](https://github.com/morluto/rea).
+
 ## Custom skills
 
 ### 🏷️ [FY27 SR Tagging](./skills/fy27-sr-tagging)
 Match FY27 sales notes to an SR mapping table using exact customer and owner tags, then preview or insert the corresponding SR Number and OppID tags.
 
 - **Key Features:** YAML and inline-tag support, exact-pair corroboration, conflict detection, atomic writes, and idempotent verification.
+
+### [Monthly Oracle Vault Maintenance](./skills/monthly-oracle-vault-maintenance)
+
+Preview or run monthly Oracle Vault maintenance for sales tags, source maps, and the wiki. Uses the sibling FY27 SR Tagging skill for exact SR and OppID matches.
 
 ### [Obsidian Fiscal and Date Tags](./skills/obsidian-fiscal-date-tags)
 Preview or apply filename-derived fiscal year, quarter, and date tags to Obsidian notes in a selected `AI Processed` folder.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Monthly Oracle Vault Maintenance"
+  short_description: "Maintain Oracle Vault tags, source maps, and wiki"
+  default_prompt: "Use $monthly-oracle-vault-maintenance to run the combined monthly workflow and post one summary."
