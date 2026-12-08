@@ -49,3 +49,23 @@ These skills are designed to be dropped into your agent's skills directory.
 # Example: Symlink a skill to your agent's skills location
 ln -s $(pwd)/skills/apple-container-skill /path/to/agent/skills/
 ```
+
+### ATV and MBR reporting examples
+
+Use **ATV** for quarterly manager summaries and account-contribution write-ups. Provide the reporting window, sales-note folder, prior `To Manager` summaries, and destination.
+
+```text
+Use $atv-summary to create my Q2 manager summary using sales notes dated
+<start date> through <cutoff date>. Follow my prior quarterly summaries,
+include inline source links, and save it in my To Manager folder.
+```
+
+Use **MBR** for monthly PowerPoint reviews. Provide the month, account folders, example deck, and destination.
+
+```text
+Use $mbr-deck to create my <month year> MBR from the selected mapped and
+unmapped account folders. Match <example.pptx>, include inline citations,
+and render and verify the final PowerPoint before delivering it.
+```
+
+Both workflows distinguish supported outcomes from plans and estimates, and flag missing evidence. The skills contain reusable guidance; supply private customer notes and example reports at run time rather than adding them to this repository.
