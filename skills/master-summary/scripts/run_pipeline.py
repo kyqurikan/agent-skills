@@ -130,7 +130,7 @@ def preview(args, ground, forced, tagger) -> int:
     except ground.SummaryError as exc:
         raise PipelineError(str(exc)) from exc
     items = candidates(target)
-    run = Path(tempfile.mkdtemp(prefix="obsidian-summary-and-tag-")).resolve()
+    run = Path(tempfile.mkdtemp(prefix="master-summary-")).resolve()
     print(f"{len(items)} selected. Private plan: {run / 'plan.json'}", flush=True)
     with ThreadPoolExecutor(max_workers=min(4, len(items) or 1)) as workers:
         notes = list(workers.map(lambda pair: make_preview(ground, args.filename_prefix, pair),

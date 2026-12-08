@@ -71,7 +71,7 @@ class PipelineTests(unittest.TestCase):
                     target=str(self.queue), filename_prefix="FY27Q3 ", allow_selected_holding_folder=allow,
                 ), *self.deps)
         self.assertEqual(result, 0)
-        run = next(self.base.glob("obsidian-summary-and-tag-*"))
+        run = next(self.base.glob("master-summary-*"))
         plan = pipeline.read_plan(run)
         return run, {Path(n["source"]).name: n for n in plan["notes"]}
 

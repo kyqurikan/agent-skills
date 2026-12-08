@@ -1,9 +1,9 @@
 ---
-name: obsidian-summary-and-tag
+name: master-summary
 description: "Process a selected Obsidian summary queue end to end: grounded executive summary first, forced summary for eligible failures, then filename-derived fiscal and date tags on notes staged by that run. Use when asked for the combined summary, forced fallback, and tagging workflow."
 ---
 
-# Obsidian Summary and Tag
+# Master Summary Skill
 
 One workflow, three installed dependencies: `obsidian-executive-summary`, `forced-summary`, and `obsidian-fiscal-date-tags` under `$CODEX_HOME/skills` (default `~/.codex/skills`). Read their instructions and use their existing local credentials, templates, and safety checks. Do not edit or publish their files. This skill requires Python 3.10+ and does not ship credentials.
 
