@@ -27,6 +27,18 @@ Match FY27 sales notes to an SR mapping table using exact customer and owner tag
 ### [Obsidian Fiscal and Date Tags](./skills/obsidian-fiscal-date-tags)
 Preview or apply filename-derived fiscal year, quarter, and date tags to Obsidian notes in a selected `AI Processed` folder.
 
+### [Executive Summary](./skills/obsidian-executive-summary)
+
+Generate and review an executive summary and technology lists from an Obsidian meeting transcript. Approved writes preserve the transcript and move the note to `AI Processed`.
+
+### [Forced Summary](./skills/forced-summary)
+
+When explicitly requested, insert the local model's summary and technology lists without factual-grounding review. The note goes to `AI Processed` for human review.
+
+### [Master Summary](./skills/master-summary)
+
+Run Executive Summary first, use Forced Summary for eligible failures, then apply fiscal year, quarter, and date tags to notes staged by that run. Requires the other two summary skills and Obsidian Fiscal and Date Tags.
+
 ### 🎙️ [MacWhisper](./skills/macwhisper)
 Read-only access to [MacWhisper](https://goodsnooze.gumroad.com/l/macwhisper) transcription sessions from its local SQLite database. Zero configuration for a standard MacWhisper install.
 - **Key Features:** List unprocessed recordings, fetch diarized transcripts with hallucination filtering, keyword search, processed-session state tracking, and UTC time windows for calendar enrichment.
