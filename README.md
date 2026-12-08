@@ -24,6 +24,9 @@ Unified expert for Project Management (Scrum/Agile) and GitHub Flow enforcement.
 Match FY27 sales notes to an SR mapping table using exact customer and owner tags, then preview or insert the corresponding SR Number and OppID tags.
 - **Key Features:** YAML and inline-tag support, exact-pair corroboration, conflict detection, atomic writes, and idempotent verification.
 
+### [Monthly Oracle Vault Maintenance](./skills/monthly-oracle-vault-maintenance)
+Run sales tag properties, exact FY27 SR tagging, tag order, and wiki maintenance in sequence. Preview scoped changes, verify writes and preserve private rollback backups. Install alongside FY27 SR Tagging for the shared lookup-table parser.
+
 ### [Obsidian Fiscal and Date Tags](./skills/obsidian-fiscal-date-tags)
 Preview or apply filename-derived fiscal year, quarter, and date tags to Obsidian notes in a selected `AI Processed` folder.
 
