@@ -39,6 +39,16 @@ When explicitly requested, insert the local model's summary and technology lists
 
 Run Executive Summary first, use Forced Summary for eligible failures, then apply fiscal year, quarter, and date tags to notes staged by that run. Requires the other two summary skills and Obsidian Fiscal and Date Tags.
 
+### [ATV Quarterly Summary](./skills/atv-summary)
+Create or refresh quarterly manager summaries from dated sales notes and earlier `To Manager` reports, or explain a named account's documented contribution.
+- **Key Features:** First-person contribution narratives, inline source links, account-alias reconciliation, historical-versus-current activity, and clear separation of closes, renewals, pipeline, and revenue credit.
+- **Invoke:** `$atv-summary`
+
+### [MBR Monthly Review Deck](./skills/mbr-deck)
+Create source-grounded monthly review PowerPoints using an existing example's 2x2 layout, including Trends, GtM opportunities/discussions, Risks, Innovation, and Health checks.
+- **Key Features:** Template fidelity, inline customer/source citations, exact source registers, date-scoped evidence, and rendering/visual verification of the exported PPTX.
+- **Invoke:** `$mbr-deck`
+
 ### 🎙️ [MacWhisper](./skills/macwhisper)
 Read-only access to [MacWhisper](https://goodsnooze.gumroad.com/l/macwhisper) transcription sessions from its local SQLite database. Zero configuration for a standard MacWhisper install.
 - **Key Features:** List unprocessed recordings, fetch diarized transcripts with hallucination filtering, keyword search, processed-session state tracking, and UTC time windows for calendar enrichment.
@@ -51,3 +61,23 @@ These skills are designed to be dropped into your agent's skills directory.
 # Example: Symlink a skill to your agent's skills location
 ln -s $(pwd)/skills/apple-container-skill /path/to/agent/skills/
 ```
+
+### ATV and MBR reporting examples
+
+Use **ATV** for quarterly manager summaries and account-contribution write-ups. Provide the reporting window, sales-note folder, prior `To Manager` summaries, and destination.
+
+```text
+Use $atv-summary to create my Q2 manager summary using sales notes dated
+<start date> through <cutoff date>. Follow my prior quarterly summaries,
+include inline source links, and save it in my To Manager folder.
+```
+
+Use **MBR** for monthly PowerPoint reviews. Provide the month, account folders, example deck, and destination.
+
+```text
+Use $mbr-deck to create my <month year> MBR from the selected mapped and
+unmapped account folders. Match <example.pptx>, include inline citations,
+and render and verify the final PowerPoint before delivering it.
+```
+
+Both workflows distinguish supported outcomes from plans and estimates, and flag missing evidence. The skills contain reusable guidance; supply private customer notes and example reports at run time rather than adding them to this repository.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "MBR Monthly Review Deck"
+  short_description: "Build cited MBR PowerPoints matching an existing layout"
+  default_prompt: "Use $mbr-deck to build my monthly MBR from the selected dated sales materials, match the example PowerPoint, add inline source citations, and render and verify the final deck."

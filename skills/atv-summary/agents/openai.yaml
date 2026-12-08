@@ -1,0 +1,4 @@
+interface:
+  display_name: "ATV Quarterly Summary"
+  short_description: "Create cited quarterly manager and contribution summaries"
+  default_prompt: "Use $atv-summary to prepare or refresh my quarterly manager summary from dated sales notes and prior To Manager reports, with inline source links and supported personal contributions."
