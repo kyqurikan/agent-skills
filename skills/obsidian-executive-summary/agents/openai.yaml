@@ -1,0 +1,4 @@
+interface:
+  display_name: "Obsidian Executive Summary"
+  short_description: "Summarize transcripts, classify technologies, and stage review"
+  default_prompt: "Use $obsidian-executive-summary to summarize a selected sales transcript, add the Oracle and non-Oracle technology lists, and stage an approved write for human review."
