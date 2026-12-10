@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Orchestrate the installed Obsidian summary, fallback, and fiscal-tag skills."""
+"""Orchestrate Obsidian summaries, meeting enrichment, and fiscal tagging."""
 
 from __future__ import annotations
 
@@ -19,6 +19,8 @@ import tempfile
 
 
 sys.dont_write_bytecode = True
+import meeting_enrichment
+
 SKILLS = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "skills"
 REVIEW = "AI Processed"
 HOLDING = re.compile(r"To Be Tagged FY[0-9]{2} Q[1-4]\Z")
@@ -100,7 +102,10 @@ def make_preview(ground, prefix: str, pair: tuple[int, Path]) -> dict:
         dest, raw, body, transcript, editable = preflight(ground, path, prefix)
     except (PipelineError, ground.SummaryError, OSError, ValueError, RuntimeError) as exc:
         return {**note, "status": "blocked", "error": str(exc)}
-    record = {**note, "destination": str(dest), "snapshot": digest(raw)}
+    record = {**note, "destination": str(dest), "snapshot": digest(raw),
+              "meeting_invitees": "needs-lookup" if meeting_enrichment.needs_lookup(ground, editable) else "preserve"}
+    if record["meeting_invitees"] == "needs-lookup" and meeting_enrichment.is_recap(path.stem):
+        record["meeting_invitees_scope"] = meeting_enrichment.ORACLE_SCOPE
     try:
         value = ground._coerce_generated_content(ground.request_summary(transcript, ground.load_api_key()))
         newline = ground._newline_for(body)
@@ -140,22 +145,33 @@ def preview(args, ground, forced, tagger) -> int:
     with open_private(run / "plan.json", os.O_WRONLY | os.O_CREAT | os.O_EXCL, "w") as file:
         json.dump(plan, file, ensure_ascii=False)
     for note in notes:
+        scope = (" — Meeting Invitees: Oracle invitees only"
+                 if note.get("meeting_invitees_scope") == meeting_enrichment.ORACLE_SCOPE else "")
         print(f"{note['id']} {note['status']}: {note['source']}"
+              + scope
               + (f" — {note['error']}" if "error" in note else ""))
     return 0
 
 
-def read_plan(run: Path) -> dict:
+def read_private_bytes(run: Path, name: str, limit: int | None = None) -> bytes:
     info = run.lstat()
     if (run.resolve(strict=True) != run or not stat.S_ISDIR(info.st_mode)
             or info.st_uid != os.getuid() or info.st_mode & 0o077):
         raise PipelineError("Run directory must be a real, owner-only directory.")
-    with open_private(run / "plan.json", os.O_RDONLY, "r") as file:
+    fd = os.open(run / name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as file:
         info = os.fstat(file.fileno())
         if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
                 or info.st_nlink != 1 or info.st_mode & 0o077):
-            raise PipelineError("Run plan must be an owner-only regular file without links.")
-        return json.load(file)
+            raise PipelineError(f"{name} must be an owner-only regular file without links.")
+        data = file.read() if limit is None else file.read(limit + 1)
+        if limit is not None and len(data) > limit:
+            raise PipelineError(f"{name} exceeds the allowed size.")
+        return data
+
+
+def read_plan(run: Path) -> dict:
+    return json.loads(read_private_bytes(run, "plan.json"))
 
 
 def validate_staged(skill, path: Path, old_body: str) -> bytes:
@@ -221,9 +237,27 @@ def apply_tags(tagger, path: Path, snapshot: str) -> tuple[str, list[str]]:
     return "tagged", list(tags)
 
 
+def apply_meeting(ground, tagger, path: Path, snapshot: str, entry: dict) -> str | None:
+    raw, info = tagger.checked_read(path)
+    if digest(raw) != snapshot:
+        raise PipelineError("Review note changed since summary staging; meeting details were not written.")
+    body = raw.decode("utf-8")
+    updated = meeting_enrichment.enrich_note(ground, body, entry)
+    if updated is None:
+        return None
+    ground.validate_template_order(updated)
+    if ground._transcription_state(updated) != ground._transcription_state(body):
+        raise PipelineError("Meeting enrichment would change the transcription.")
+    new_raw = updated.encode("utf-8")
+    if new_raw != raw:
+        tagger.atomic_update(path, raw, info, new_raw)
+    return digest(new_raw)
+
+
 def finish(args, ground, forced, tagger) -> int:
     run = Path(os.path.abspath(Path(args.run).expanduser()))
-    plan = read_plan(run)
+    raw_plan = read_private_bytes(run, "plan.json")
+    plan = json.loads(raw_plan)
     target = Path(plan["target"])
     prefix = plan["prefix"]
     notes = plan["notes"]
@@ -246,6 +280,19 @@ def finish(args, ground, forced, tagger) -> int:
             raise PipelineError("Run plan contains a path outside its selection.")
     counters = {"grounded": 0, "forced": 0, "tagged": 0, "already-tagged": 0,
                 "blocked": 0, "summary-error": 0, "tag-error": 0}
+    meetings = None
+    if getattr(args, "meeting_enrichment", False):
+        eligible_notes = [n for n in notes if n["status"] != "blocked"
+                          and n.get("meeting_invitees") == "needs-lookup"]
+        eligible_ids = {n["id"] for n in eligible_notes}
+        recap_ids = {n["id"] for n in eligible_notes
+                     if meeting_enrichment.is_recap(Path(n["source"]).stem)}
+        meetings = meeting_enrichment.parse_manifest(
+            read_private_bytes(run, "meeting-enrichment.json", 1024 * 1024),
+            digest(raw_plan), eligible_ids, recap_ids=recap_ids,
+        )
+        counters.update({"meeting-zoom": 0, "meeting-outlook": 0, "meeting-skipped": 0,
+                         "meeting-error": 0})
     staged = []
     # Exclusive creation prevents simultaneous or accidental repeat writes for this run.
     with open_private(run / "results.jsonl", os.O_WRONLY | os.O_CREAT | os.O_EXCL, "w") as log:
@@ -276,6 +323,27 @@ def finish(args, ground, forced, tagger) -> int:
                 record(mode, item, destination=str(path),
                        **({"reason": item.get("error", "grounding rejected")} if fallback else {}))
 
+        if meetings is not None:
+            enriched = []
+            for item, path, snapshot in staged:
+                entry = meetings.get(item["id"])
+                if entry is None or entry["source"] == "skip":
+                    reason = entry["reason"] if entry else "existing-invitees-preserved"
+                    record("meeting-skipped", item, destination=str(path), reason=reason)
+                else:
+                    try:
+                        new_snapshot = apply_meeting(ground, tagger, path, snapshot, entry)
+                        if new_snapshot is None:
+                            record("meeting-skipped", item, destination=str(path),
+                                   reason="existing-invitees-preserved")
+                        else:
+                            snapshot = new_snapshot
+                            record("meeting-" + entry["source"], item, destination=str(path))
+                    except (PipelineError, ground.SummaryError, tagger.Skip, OSError, ValueError, RuntimeError) as exc:
+                        record("meeting-error", item, destination=str(path), error=str(exc))
+                enriched.append((item, path, snapshot))
+            staged = enriched
+
         for item, path, snapshot in staged:
             try:
                 status, tags = apply_tags(tagger, path, snapshot)
@@ -286,7 +354,7 @@ def finish(args, ground, forced, tagger) -> int:
     print(json.dumps({"selected": len(notes), **counters}))
     if counters["forced"]:
         print("Forced summaries and technology classifications were not fact-checked and require human review.")
-    return int(any(counters[s] for s in ("blocked", "summary-error", "tag-error")))
+    return int(any(counters.get(s) for s in ("blocked", "summary-error", "meeting-error", "tag-error")))
 
 
 def main() -> int:
@@ -297,10 +365,12 @@ def main() -> int:
     p.add_argument("--filename-prefix", required=True, help="exact prefix, or an explicit empty string")
     p.add_argument("--allow-selected-holding-folder", action="store_true",
                    help="apply only a user-authorized, one-run exception for the selected holding folder")
-    f = subs.add_parser("finish", help="write reviewed summaries, run fallback, then tag new destinations")
+    f = subs.add_parser("finish", help="write summaries, enrich meetings when enabled, then tag")
     f.add_argument("run")
     f.add_argument("--approve", type=int, nargs="+", default=[])
     f.add_argument("--reject", type=int, nargs="+", default=[])
+    f.add_argument("--meeting-enrichment", action="store_true",
+                   help="use the owner-only meeting-enrichment.json bound to this run")
     f.add_argument("--write", action="store_true", required=True)
     args = parser.parse_args()
     try:

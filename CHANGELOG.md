@@ -48,6 +48,17 @@ All notable skill changes are recorded in this file. Each skill is versioned ind
 - Added canonical agent instructions and a dependency-free release-contract validator requiring every affected skill change to include an independent Semantic Version increment, a matching root changelog entry, relevant validation, and scoped cleanup evidence.
 - Required repository-only changes to be recorded without inventing unrelated skill version bumps, and documented the definition of done and release-tagging workflow.
 
+## master-summary 1.0.0 - 2026-12-10
+
+### Added
+
+- Match meeting occurrences in Outlook and prefer confirmed Zoom attendees, with calendar invitees labeled as unverified when a Zoom roster is unavailable.
+- For note titles containing `Recap`, retain only people invited at an `@oracle.com` address. Existing notes and other titles keep their existing behavior.
+
+### Validation
+
+- Exercise Zoom and Outlook recap filtering, skip handling, private handoff validation, and preservation of manually filled sections with synthetic fixtures.
+
 ## find-skills 1.0.0 - 2026-12-08
 
 ### Added
